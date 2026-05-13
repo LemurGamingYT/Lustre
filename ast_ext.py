@@ -1,0 +1,31 @@
+import ast
+from types import EllipsisType
+
+
+def is_ellipsis(node: ast.AST):
+    return isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, EllipsisType)
+
+def is_empty_node(node: ast.AST):
+    return isinstance(node, ast.Pass) or is_ellipsis(node)
+
+def equals_name(node: ast.AST, name: str, library_name: str | None = None):
+    if isinstance(node, ast.Name):
+        return node.id == name
+
+    if isinstance(node, ast.Attribute) and library_name is not None:
+        if not isinstance(node.value, ast.Name):
+            return False
+
+        return node.attr == name and node.value.id == library_name
+
+    return False
+
+def all_methods_are_stubs(node: ast.ClassDef):
+    for member in node.body:
+        if not isinstance(member, ast.FunctionDef):
+            continue
+
+        if len(member.body) != 1 or not is_empty_node(member.body[0]):
+            return False
+
+    return True
