@@ -16,6 +16,13 @@ class LustreEngine:
         self.file = file
         self.tree = tree
 
+    def find_next_node(self, node_type: type[T], nodes: list[ast.stmt]) -> T | None:
+        for node in nodes:
+            if not isinstance(node, node_type):
+                continue
+
+            return node
+
     def analyse(self):
         self.walk(self.tree)
 
@@ -131,10 +138,3 @@ class LustreEngine:
             if isinstance(node, ast.Assign):
                 self.for_loop_suggestions(i, node, nodes)
                 self.return_early_suggestion(i, node, nodes)
-
-    def find_next_node(self, node_type: type[T], nodes: list[ast.stmt]) -> T | None:
-        for node in nodes:
-            if not isinstance(node, node_type):
-                continue
-
-            return node
