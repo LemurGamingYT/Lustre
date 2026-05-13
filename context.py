@@ -27,7 +27,7 @@ class Variable:
 
 @dataclass(slots=True)
 class Flags:
-    opt: bool = True
+    opt: bool = False
     ignore_rules: list[int] = field(default_factory=list)
 
 @dataclass(slots=True)

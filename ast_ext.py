@@ -20,6 +20,10 @@ def equals_name(node: ast.AST, name: str, library_name: str | None = None):
 
     return False
 
+def expr_to_var_name(node: ast.expr):
+    if isinstance(node, ast.Name):
+        return node.id
+
 def all_methods_are_stubs(node: ast.ClassDef):
     for member in node.body:
         if not isinstance(member, ast.FunctionDef):
