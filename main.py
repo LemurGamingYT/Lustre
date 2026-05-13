@@ -2,7 +2,7 @@ import ast # TODO: replace with libcst.CSTVisitor
 from contextlib import contextmanager
 from argparse import ArgumentParser
 from dataclasses import replace
-from pprint import pprint
+# from pprint import pprint
 from pathlib import Path
 
 from colorama import init
@@ -81,7 +81,11 @@ class LustrePatternMatcher(ast.NodeVisitor):
         return self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef):
-        if len(node.args.args) >= EXTRACT_PARAMETERS_TO_DATACLASS_THRESHOLD:
+        params = node.args.args
+        if len(params) > 0 and params[0].arg == 'self':
+            params = params[1:]
+        
+        if len(params) >= EXTRACT_PARAMETERS_TO_DATACLASS_THRESHOLD:
             self.suggestion_list.suggest(self.ctx, Suggestion(
                 'consider extracting out the parameters into a dataclasses.dataclass class',
                 self.file, 2, (Position(node.lineno), Position(node.end_lineno or node.lineno))
@@ -105,7 +109,7 @@ def main():
 
     src = file.read_text()
     ast_program = ast.parse(src, file.as_posix())
-    pprint(ast.dump(ast_program, indent=4))
+    # pprint(ast.dump(ast_program, indent=4))
 
     flags = Flags(ignore_rules=args.ignore_rule)
     
