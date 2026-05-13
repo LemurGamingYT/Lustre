@@ -12,11 +12,11 @@ A small command line tool for cleaning up your python code
 - [ ] Give f-string formatting hints (and using f-string in general)
 - [ ] Using a generator
 - [ ] Use builtin functions
-  - [ ] `sum()`
+  - [x] `sum()`
   - [ ] `filter()`
   - [ ] `map()`
   - [ ] `max()` and `min()`
   - [ ] `any()` and `all()`
   - [ ] `range()`
-  - [ ] `enumerate()`
+  - [x] `enumerate()`
   - [ ] `zip()`
