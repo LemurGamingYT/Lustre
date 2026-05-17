@@ -1,5 +1,6 @@
 import ast
 from types import EllipsisType
+from typing import Optional
 
 
 def is_ellipsis(node: ast.AST):
@@ -8,7 +9,7 @@ def is_ellipsis(node: ast.AST):
 def is_empty_node(node: ast.AST):
     return isinstance(node, ast.Pass) or is_ellipsis(node)
 
-def equals_name(node: ast.AST, name: str, library_name: str | None = None):
+def equals_name(node: ast.AST, name: str, library_name: Optional[str] = None):
     if isinstance(node, ast.Name):
         return node.id == name
 

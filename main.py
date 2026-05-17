@@ -1,6 +1,5 @@
 import ast
 from argparse import ArgumentParser
-from dataclasses import fields
 from typing import Optional
 from pathlib import Path
 from json import loads
@@ -21,6 +20,12 @@ class LustreAnalyser:
         self.args = self.arg_parser.parse_args()
 
         self.suggestion_list = LustreSuggestionList()
+
+    def analyse(self, path: Path):
+        if path.is_dir():
+            self.analyse_dir(path)
+        else:
+            self.analyse_file(path)
 
     def analyse_file(self, path: Path, flags: Optional[Flags] = None):
         flags = flags or Flags(opt=self.args.optimise, ignore_rules=self.args.ignore_rule)
@@ -67,11 +72,7 @@ def main():
 
     analyser = LustreAnalyser()
     path = Path(analyser.args.path)
-    if path.is_dir():
-        analyser.analyse_dir(path)
-    else:
-        analyser.analyse_file(path)
-
+    analyser.analyse(path)
     analyser.suggestion_list.output()
 
 

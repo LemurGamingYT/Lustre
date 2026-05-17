@@ -48,11 +48,13 @@ class LustreEngine:
         if len(params) > 0 and params[0].arg == 'self':
             params = params[1:]
         
-        if len(params) >= EXTRACT_PARAMETERS_TO_DATACLASS_THRESHOLD:
-            self.suggestion_list.suggest(self.ctx, Suggestion(
-                'consider extracting out the parameters into a dataclasses.dataclass class',
-                self.file, Suggestions.PARAMETER_EXTRACTION, (Position(node.lineno), Position(node.end_lineno or node.lineno))
-            ))
+        if len(params) < EXTRACT_PARAMETERS_TO_DATACLASS_THRESHOLD:
+            return
+        
+        self.suggestion_list.suggest(self.ctx, Suggestion(
+            'consider extracting out the parameters into a dataclasses.dataclass class',
+            self.file, Suggestions.PARAMETER_EXTRACTION, (Position(node.lineno), Position(node.end_lineno or node.lineno))
+        ))
 
     def check_for_abstract_class_suggestion(self, node: ast.ClassDef):
         has_ABC_base = any(equals_name(base, 'ABC', 'abc') for base in node.bases)
@@ -66,11 +68,13 @@ class LustreEngine:
         ))
 
     def suppress_suggestion(self, node: ast.Try):
-        if all(len(handler.body) == 1 and is_empty_node(handler.body[0]) for handler in node.handlers):
-            self.suggestion_list.suggest(self.ctx, Suggestion(
-                'use contextlib.suppress instead of empty except bodies',
-                self.file, Suggestions.SUPPRESS, (Position(node.lineno), Position(node.end_lineno or node.lineno))
-            ))
+        if not all(len(handler.body) == 1 and is_empty_node(handler.body[0]) for handler in node.handlers):
+            return
+        
+        self.suggestion_list.suggest(self.ctx, Suggestion(
+            'use contextlib.suppress instead of empty except bodies',
+            self.file, Suggestions.SUPPRESS, (Position(node.lineno), Position(node.end_lineno or node.lineno))
+        ))
 
     def for_loop_suggestions(self, i: int, node: ast.Assign, nodes: list[ast.stmt]):
         if len(node.targets) != 1:
@@ -117,11 +121,8 @@ class LustreEngine:
             return
 
         ret = next_nodes[0]
-        if not isinstance(ret, ast.Return):
+        if not isinstance(ret, ast.Return) or len(node.targets) != 1: # TODO: add support for more targets
             return
-
-        if len(node.targets) != 1:
-            return # TODO: support more targets
         
         var_name = expr_to_var_name(node.targets[0])
         if var_name is None:
@@ -135,6 +136,8 @@ class LustreEngine:
 
     def scan_block(self, nodes: list[ast.stmt]):
         for i, node in enumerate(nodes):
-            if isinstance(node, ast.Assign):
-                self.for_loop_suggestions(i, node, nodes)
-                self.return_early_suggestion(i, node, nodes)
+            if not isinstance(node, ast.Assign):
+                continue
+            
+            self.for_loop_suggestions(i, node, nodes)
+            self.return_early_suggestion(i, node, nodes)
