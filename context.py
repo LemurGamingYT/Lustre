@@ -1,9 +1,19 @@
 from dataclasses import dataclass, field
 from typing import Union, Any
+from enum import Enum, auto
 from pathlib import Path
 
 from colorama import Fore, Style
 
+
+class Suggestions(Enum):
+    SUPPRESS = auto()
+    PARAMETER_EXTRACTION = auto()
+    RETURN_EXPRESSION = auto()
+    ABC_TO_PROTOCOL = auto()
+    ENUMERATE = auto()
+    SUM_FN = auto()
+    SUM_FORMULA = auto()
 
 @dataclass(slots=True)
 class Position:
@@ -16,7 +26,7 @@ class Suggestion:
     
     message: str
     file: Path
-    rule: int
+    rule: Suggestions
     line_range: tuple[Position, Position]
 
 @dataclass(slots=True)
@@ -50,7 +60,7 @@ class LustreSuggestionList:
         self.suggestion_list: list[Suggestion] = []
 
     def suggest(self, ctx: VisitorContext, suggestion: Suggestion):
-        if suggestion.rule in ctx.flags.ignore_rules:
+        if suggestion.rule.value in ctx.flags.ignore_rules:
             return
         
         self.suggestion_list.append(suggestion)
@@ -66,6 +76,6 @@ class LustreSuggestionList:
 
             # TODO: implement use of column number
             file_pos_str = f'line {start_pos.line}-{end_pos.line}'
-            rule_str = f'rule #{suggestion.rule}'
+            rule_str = f'rule #{suggestion.rule.value}'
             print(f"""{Style.BRIGHT}{Fore.YELLOW}{suggestion.file} ({file_pos_str}) {rule_str}: {suggestion.message}
-To disable this rule, pass in --ignore-rule {suggestion.rule}{Style.RESET_ALL}""")
+To disable this rule, pass in --ignore-rule {suggestion.rule.value}{Style.RESET_ALL}""")
