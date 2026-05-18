@@ -14,6 +14,7 @@ class Suggestions(Enum):
     ENUMERATE = auto()
     SUM_FN = auto()
     SUM_FORMULA = auto()
+    FORMAT_WITH_FSTRING = auto()
 
 @dataclass(slots=True)
 class Position:

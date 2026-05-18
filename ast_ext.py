@@ -34,3 +34,13 @@ def all_methods_are_stubs(node: ast.ClassDef):
             return False
 
     return True
+
+def is_string(node: ast.AST):
+    return (isinstance(node, ast.Constant) and isinstance(node.value, str))\
+        or (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'str')
+
+def is_any_binop_operands_strs(node: ast.BinOp):
+    return is_string(node.left) or is_string(node.right)
+
+def is_all_binop_operands_strs(node: ast.BinOp):
+    return is_string(node.left) and is_string(node.right)

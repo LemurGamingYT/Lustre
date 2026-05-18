@@ -10,7 +10,8 @@ A small command line tool for cleaning up your python code
 - [x] If a function has a lot of arguments, suggest using a dataclass instead
 - [ ] Instead of using manual file manipulation (e.g. `os.path.join()`, `open()`, `os.listdir`, etc.), suggest using `pathlib.Path`
 - [ ] Give f-string formatting hints (and using f-string in general)
-- [ ] Using a generator
+- [ ] Use a generator
+- [ ] Use the walrus (`:=`) operator where possible to avoid recalculating things
 - [ ] Use builtin functions
   - [x] `sum()`
   - [ ] `filter()`

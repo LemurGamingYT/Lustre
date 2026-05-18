@@ -2,7 +2,7 @@ import ast
 from typing import Any, TypeVar, Optional, cast
 from pathlib import Path
 
-from ast_ext import expr_to_var_name, is_empty_node, all_methods_are_stubs, equals_name
+from ast_ext import expr_to_var_name, is_all_binop_operands_strs, is_empty_node, all_methods_are_stubs, equals_name, is_any_binop_operands_strs
 from context import Position, Suggestion, VisitorContext, LustreSuggestionList, Suggestions
 
 
@@ -12,9 +12,9 @@ EXTRACT_PARAMETERS_TO_DATACLASS_THRESHOLD = 4
 class LustreEngine:
     def __init__(self, file: Path, suggestion_list: LustreSuggestionList, ctx: VisitorContext, tree: ast.Module):
         self.suggestion_list = suggestion_list
-        self.ctx = ctx
         self.file = file
         self.tree = tree
+        self.ctx = ctx
 
     def find_next_node(self, node_type: type[T], nodes: list[ast.stmt]) -> Optional[T]:
         for node in nodes:
@@ -29,21 +29,25 @@ class LustreEngine:
     def walk(self, node: Any):
         if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)):
             self.scan_block(node.body)
-
-        if isinstance(node, ast.Try):
-            self.suppress_suggestion(node)
-
-        if isinstance(node, ast.FunctionDef):
-            self.use_dataclass_as_parameters_suggestion(node)
-
-        if isinstance(node, ast.ClassDef):
-            self.check_for_abstract_class_suggestion(node)
         
         # Recursively visit children that aren't in blocks (like If conditions)
         for child in ast.iter_child_nodes(node):
+            method_name = f'check_{child.__class__.__name__}'
+            method = getattr(self, method_name, None)
+            if method is not None:
+                method(child)
+            
             self.walk(child)
 
-    def use_dataclass_as_parameters_suggestion(self, node: ast.FunctionDef):
+    def check_BinOp(self, node: ast.BinOp):
+        if (isinstance(node.op, ast.Mod) and is_any_binop_operands_strs(node))\
+            or (isinstance(node.op, ast.Add) and is_all_binop_operands_strs(node)):
+            self.suggestion_list.suggest(self.ctx, Suggestion(
+                'consider using an f-string over manual formatting',
+                self.file, Suggestions.FORMAT_WITH_FSTRING, (Position(node.lineno), Position(node.end_lineno or node.lineno))
+            ))
+
+    def check_FunctionDef(self, node: ast.FunctionDef):
         params = node.args.args
         if len(params) > 0 and params[0].arg == 'self':
             params = params[1:]
@@ -56,7 +60,7 @@ class LustreEngine:
             self.file, Suggestions.PARAMETER_EXTRACTION, (Position(node.lineno), Position(node.end_lineno or node.lineno))
         ))
 
-    def check_for_abstract_class_suggestion(self, node: ast.ClassDef):
+    def check_ClassDef(self, node: ast.ClassDef):
         has_ABC_base = any(equals_name(base, 'ABC', 'abc') for base in node.bases)
         has_Protocol_base = any(equals_name(base, 'Protocol', 'typing') for base in node.bases)
         if has_Protocol_base or not has_ABC_base or not all_methods_are_stubs(node):
@@ -67,7 +71,7 @@ class LustreEngine:
             self.file, Suggestions.ABC_TO_PROTOCOL, (Position(node.lineno), Position(node.end_lineno or node.lineno))
         ))
 
-    def suppress_suggestion(self, node: ast.Try):
+    def check_Try(self, node: ast.Try):
         if not all(len(handler.body) == 1 and is_empty_node(handler.body[0]) for handler in node.handlers):
             return
         
