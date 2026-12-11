@@ -12,8 +12,8 @@ from engine import LustreEngine
 
 class LustreAnalyser:
     def __init__(self):
-        self.arg_parser = ArgumentParser(prog='lustre', description='A simple tool for code cleanliness in Python')
-        self.arg_parser.add_argument('path', help='The file or directory to create suggestions for')
+        self.arg_parser = ArgumentParser(prog='lustre', description='A small command line tool for cleaning up your python code')
+        self.arg_parser.add_argument('path', type=Path, help='The file or directory to create suggestions for')
         self.arg_parser.add_argument('--ignore-rule', action='append', default=[], type=int, help='Ignores the given rule')
         self.arg_parser.add_argument('-opt', '--optimise', action='store_true',
             help='Suggestions will also appear for performance reasons')
@@ -71,8 +71,7 @@ def main():
     init()
 
     analyser = LustreAnalyser()
-    path = Path(analyser.args.path)
-    analyser.analyse(path)
+    analyser.analyse(analyser.args.path)
     analyser.suggestion_list.output()
 
 

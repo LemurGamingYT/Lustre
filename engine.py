@@ -2,8 +2,10 @@ import ast
 from typing import Any, TypeVar, Optional, cast
 from pathlib import Path
 
-from ast_ext import expr_to_var_name, is_all_binop_operands_strs, is_empty_node, all_methods_are_stubs, equals_name, is_any_binop_operands_strs
 from context import Position, Suggestion, VisitorContext, LustreSuggestionList, Suggestions
+from ast_ext import (
+    expr_to_var_name, is_all_binop_operands_strs, is_empty_node, all_methods_are_stubs, equals_name, is_any_binop_operands_strs
+)
 
 
 T = TypeVar('T', bound=ast.AST)
